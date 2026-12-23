@@ -19,3 +19,7 @@ A complete, sell-ready luxury website with a working collection, bag, configurat
 Open `index.html` in any browser. No installation or server required.
 
 Photography: Unsplash editorial images, embedded for preview and replaceable before commercial launch.
+
+## Edition II
+
+Quick-view lightbox with previous and next navigation and add-to-bag, product-card 3D tilt with glare, scroll progress, and a bag that persists between visits. Fully responsive, with embedded photographic imagery and no build step: open `index.html` in any modern browser.

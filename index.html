@@ -62,6 +62,23 @@ footer{background:var(--ink);color:var(--bg);padding:70px 5vw 34px}footer .big{f
 @media(max-width:900px){.nav nav{display:none}.hero-grid,.split{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.tilt img.main{height:52vh}.chip{left:10px}.orbitwrap{height:420px}.orbit{width:220px;height:320px;--tz:205px}}
 @media(max-width:560px){.disc{right:8px;width:88px;height:88px}.stat b{font-size:30px}.hero{padding-top:4vh}.grid{grid-template-columns:1fr}form{grid-template-columns:1fr}.card img{height:320px}h1{font-size:56px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+/* edition-ii-2026-12-23 */
+#scroll-progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--acc);z-index:120;transition:width .12s linear}
+.grid{perspective:1400px}.card{will-change:transform}.card .in{transform:translateZ(30px)}
+.card .glare{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;z-index:2;background:radial-gradient(420px circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.32),transparent 62%)}
+.card:hover .glare{opacity:1}.card img{cursor:zoom-in}
+.qv{position:fixed;inset:0;z-index:110;display:none;place-items:center;padding:18px}
+.qv.open{display:grid}.qv .scrim2{position:absolute;inset:0;background:rgba(10,8,6,.78);backdrop-filter:blur(8px)}
+.qv .box{position:relative;width:min(920px,96vw);max-height:92vh;overflow:auto;background:var(--bg);color:var(--ink);border-radius:26px;display:grid;grid-template-columns:1.05fr .95fr;box-shadow:0 50px 110px #0009;animation:qvin .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes qvin{from{opacity:0;transform:translateY(34px) rotateX(5deg)}to{opacity:1;transform:none}}
+.qv .box img{width:100%;height:100%;min-height:420px;object-fit:cover;display:block}
+.qv .qv-in{padding:clamp(24px,4vw,44px)}.qv h3{font-size:clamp(28px,4vw,42px);font-weight:400;margin:10px 0}
+.qv p{line-height:1.65;opacity:.8}.qv .qv-price{font:700 20px Helvetica,Arial,sans-serif;margin:22px 0}
+.qv .qv-nav{display:flex;gap:10px;margin-top:18px}.qv .qv-nav button{width:46px;height:46px;border-radius:50%;border:1px solid #0004;background:transparent;cursor:pointer;font-size:17px;color:var(--ink)}
+.qv .qv-close{position:absolute;top:14px;right:14px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);cursor:pointer;font-size:17px}
+@media(max-width:720px){.qv .box{grid-template-columns:1fr}.qv .box img{min-height:300px;height:42vh}}
+@media(prefers-reduced-motion:reduce){.qv .box{animation:none}}
 </style></head>
 <body data-base="640">
 <div class="announce">Complimentary consultation · Worldwide delivery · Architectural lighting studio · Copenhagen</div>
@@ -174,5 +191,57 @@ const sticky=document.createElement('div');sticky.className='stickybar';
 sticky.innerHTML='<a href="#collection">Collection</a><button id="sticky-bag">Bag</button>';
 document.body.appendChild(sticky);
 $('#sticky-bag').onclick=()=>{$('#drawer').classList.add('open')};
+</script>
+<script>
+/* edition-ii-2026-12-23 */
+(function(){
+var bar=document.createElement('div');bar.id='scroll-progress';document.body.appendChild(bar);
+addEventListener('scroll',function(){var h=document.documentElement;var max=h.scrollHeight-innerHeight;bar.style.width=(max>0?(scrollY/max*100):0)+'%'},{passive:true});
+var cards=[].slice.call(document.querySelectorAll('.card'));
+var fine=matchMedia('(pointer: fine)').matches, reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+cards.forEach(function(card){
+  var g=document.createElement('div');g.className='glare';card.appendChild(g);
+  if(fine&&!reduced){
+    card.addEventListener('pointermove',function(e){var r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      card.style.transform='rotateY('+((x-.5)*9)+'deg) rotateX('+((.5-y)*7)+'deg) translateY(-5px)';
+      card.style.setProperty('--gx',(x*100)+'%');card.style.setProperty('--gy',(y*100)+'%');});
+    card.addEventListener('pointerleave',function(){card.style.transform=''});
+  }
+});
+/* quick-view lightbox */
+var qv=document.createElement('div');qv.className='qv';qv.setAttribute('role','dialog');qv.setAttribute('aria-label','Piece quick view');
+qv.innerHTML='<div class="scrim2"></div><div class="box"><button class="qv-close" aria-label="Close quick view">\u00d7</button>'
+ +'<img alt=""><div class="qv-in"><p class="eyebrow qv-tag"></p><h3 class="qv-name"></h3><p class="qv-desc"></p>'
+ +'<div class="qv-price"></div><button class="btn qv-add" type="button">Add to bag</button>'
+ +'<div class="qv-nav"><button class="qv-prev" aria-label="Previous piece">\u2190</button><button class="qv-next" aria-label="Next piece">\u2192</button></div>'
+ +'<p class="small" style="margin-top:16px">Edition II quick view. Drag the gallery for the full 3D orbit, or configure your own below.</p></div></div>';
+document.body.appendChild(qv);
+var idx=0;
+function show(i){idx=(i+cards.length)%cards.length;var c=cards[idx];
+  var img=c.querySelector('img'),add=c.querySelector('[data-add]');
+  qv.querySelector('img').src=img.src;qv.querySelector('img').alt=img.alt;
+  qv.querySelector('.qv-tag').textContent=(c.querySelector('.tag')||{}).textContent||'Collection';
+  qv.querySelector('.qv-name').textContent=(c.querySelector('h3')||{}).textContent||'Piece';
+  qv.querySelector('.qv-desc').textContent=(c.querySelector('p')||{}).textContent||'';
+  qv.querySelector('.qv-price').textContent=(c.querySelector('.price')||{}).textContent||'';
+  qv.querySelector('.qv-add').onclick=function(){if(add)add.click();};
+  qv.classList.add('open');}
+cards.forEach(function(c,i){var img=c.querySelector('img');if(img){img.title='Quick view';img.addEventListener('click',function(){show(i)})}});
+qv.querySelector('.qv-close').onclick=function(){qv.classList.remove('open')};
+qv.querySelector('.scrim2').onclick=function(){qv.classList.remove('open')};
+qv.querySelector('.qv-prev').onclick=function(){show(idx-1)};
+qv.querySelector('.qv-next').onclick=function(){show(idx+1)};
+addEventListener('keydown',function(e){if(!qv.classList.contains('open'))return;
+  if(e.key==='Escape')qv.classList.remove('open');
+  if(e.key==='ArrowLeft')show(idx-1);if(e.key==='ArrowRight')show(idx+1);});
+/* bag persistence */
+try{
+  var key='bag-'+(typeof BRAND!=='undefined'?BRAND:location.pathname);
+  var saved=localStorage.getItem(key);
+  if(saved){var parsed=JSON.parse(saved);if(parsed&&typeof parsed==='object'){bag=parsed;renderBag();}}
+  var origRender=renderBag;
+  renderBag=function(){origRender();try{localStorage.setItem(key,JSON.stringify(bag))}catch(e){}};
+}catch(e){}
+})();
 </script>
 </body></html>
